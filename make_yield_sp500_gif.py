@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-from dataclasses import dataclass
-from pathlib import Path
 import subprocess
 import tempfile
+from dataclasses import dataclass
+from pathlib import Path
 
 import matplotlib
 
@@ -16,7 +16,6 @@ import numpy as np
 import pandas as pd
 import requests
 from PIL import Image
-
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -118,7 +117,7 @@ def fetch_stooq_sp500(refresh: bool = False) -> pd.Series:
 def fetch_multpl_cape(refresh: bool = False) -> pd.Series:
     cache_path = DATA_DIR / "SP500_CAPE_MULTPL.csv"
     if refresh or not cache_path.exists():
-        tables = pd.read_html(CAPE_URL)
+        tables = pd.read_html(CAPE_URL)  # nosemgrep: lxml-in-pandas -- fixed trusted public URL, not user input
         if not tables:
             raise ValueError("No tables found at Multpl CAPE source")
         tables[0].to_csv(cache_path, index=False)
@@ -238,9 +237,6 @@ def render_frame(
     maturities, curve, maturity_labels = curve_points(current)
     spread = float(current["curve_spread"])
     is_inverted = spread < 0
-    curve_color = "#b4233c" if is_inverted else "#146c74"
-    fill_color = "#f5b3bd" if is_inverted else "#b9e0da"
-    panel_face = "#fff7f8" if is_inverted else "#fffdf7"
     short_year = next(spec.years for spec in YIELD_SERIES if spec.code == SPREAD_SHORT_CODE)
     long_year = next(spec.years for spec in YIELD_SERIES if spec.code == SPREAD_LONG_CODE)
     short_yield = float(current[SPREAD_SHORT_CODE])
@@ -467,7 +463,7 @@ def save_mp4(frames: list[Image.Image], durations: list[int]) -> Path:
             f"scale={FRAME_WIDTH}:{FRAME_HEIGHT}:flags=lanczos",
             str(MP4_PATH),
         ]
-        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(command, check=True, capture_output=True)
     return MP4_PATH
 
 
